@@ -112,10 +112,14 @@ LDFLAGS =
 NAME = $(STATIC_N)
 
 ifdef MACOS_ARCH_FLAGS2
+ifdef MACOSX_DEPLOYMENT_TARGET
+	MACOS_ARCH_FLAGS += -mmacosx-version-min=$(MACOSX_DEPLOYMENT_TARGET)
+else
 ifeq ($(CXX_FUNCTIONS),true)
 	MACOS_ARCH_FLAGS += -mmacosx-version-min=10.15
 else
 	MACOS_ARCH_FLAGS += -mmacosx-version-min=10.6
+endif
 endif
 endif
 
