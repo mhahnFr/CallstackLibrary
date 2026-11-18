@@ -52,7 +52,7 @@ static inline bool callstack_parser_parseImpl(const struct callstack_parser* sel
             ++failed;
         }
     }
-    return failed != callstack->backtraceSize;
+    return callstack->backtraceSize == 0 || failed != callstack->backtraceSize;
 }
 
 char* callstack_parser_demangleCopy(char* name, const bool copy) {
