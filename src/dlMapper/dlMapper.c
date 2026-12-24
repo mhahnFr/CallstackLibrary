@@ -47,7 +47,9 @@ static inline int dlMapper_sortCompare(const struct binaryFile** lhs, const stru
 }
 
 bool dlMapper_init(void) {
-    if (dlMapper_inited) return true;
+    if (dlMapper_inited) {
+        return true;
+    }
 
     const bool result = dlMapper_platform_loadLoadedLibraries(&loadedLibs);
     if (!result) {
@@ -100,7 +102,9 @@ static inline int dlMapper_searchCompareRegion(const void* key, const pair_ptr_t
 }
 
 struct binaryFile* dlMapper_binaryFileForAddress(const void* address, const bool includeRegions) {
-    if (!dlMapper_inited) return NULL;
+    if (!dlMapper_inited) {
+        return NULL;
+    }
 
     struct binaryFile** toReturn = vector_search(&loadedLibs, address, dlMapper_searchCompare);
     if (toReturn == NULL && includeRegions) {
@@ -116,7 +120,9 @@ struct binaryFile* dlMapper_binaryFileForAddress(const void* address, const bool
 }
 
 struct binaryFile* dlMapper_binaryFileForFileName(const char* fileName) {
-    if (!dlMapper_inited) return NULL;
+    if (!dlMapper_inited) {
+        return NULL;
+    }
 
     vector_iterate(&loadedLibs, {
         struct binaryFile* theElement = *element;
@@ -132,8 +138,8 @@ struct binaryFile* dlMapper_binaryFileForFileName(const char* fileName) {
 pair_relativeFile_t dlMapper_relativize(const void* address) {
     struct binaryFile* file = dlMapper_binaryFileForAddress(address, false);
     return (pair_relativeFile_t) {
-        file,
-        file == NULL ? 0 : dlMapper_platform_relativize(file, address)
+        .first = file,
+        .second = file == NULL ? 0 : dlMapper_platform_relativize(file, address),
     };
 }
 
