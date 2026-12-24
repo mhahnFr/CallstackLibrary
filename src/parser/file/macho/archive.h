@@ -38,8 +38,8 @@ typedef void (*macho_archive_callback)(struct objectFile*);
  * Calls the callback once an object file has been extracted and parsed.
  *
  * @param fileName the name of the archive file
- * @param cb the callback to be called with an object file
+ * @param callback the callback to be called with an object file
  */
-void macho_archive_parse(const char* fileName, macho_archive_callback cb);
+void macho_archive_parse(const char* fileName, macho_archive_callback callback);
 
 #endif /* archive_h */

@@ -90,9 +90,9 @@ static inline size_t macho_archive_stringLength(const char* string, const size_t
  * @param buffer the data buffer
  * @param fileName the file name of the archive
  * @param totalSize the total size of the buffer
- * @param cb the callback to be called once an object file has been extracted
+ * @param callback the callback to be called once an object file has been extracted
  */
-static inline void macho_archive_parseImpl(void* buffer, const char* fileName, const size_t totalSize, const macho_archive_callback cb) {
+static inline void macho_archive_parseImpl(void* buffer, const char* fileName, const size_t totalSize, const macho_archive_callback callback) {
     size_t counter = 0;
     const char* magic = buffer;
     if (strncmp(magic, ARMAG, SARMAG) != 0) {
@@ -140,15 +140,15 @@ static inline void macho_archive_parseImpl(void* buffer, const char* fileName, c
             objectFile_delete(captureFile);
             RETHROW;
         }))
-        cb(file);
+        callback(file);
         
         counter += macho_archive_parseNumber(fileHeader->ar_size, sizeof fileHeader->ar_size / sizeof(char), 10) - nameLength;
         for (; counter < totalSize && *(char*) (buffer + counter) == '\n'; ++counter);
     }
 }
 
-void macho_archive_parse(const char* fileName, const macho_archive_callback cb) {
+void macho_archive_parse(const char* fileName, const macho_archive_callback callback) {
     loader_loadFileAndExecute(fileName, (union loader_parserFunction) {
-        .parseFuncExtended = (loader_parserExtended) macho_archive_parseImpl
-    }, true, cb);
+        .parseFuncExtended = (loader_parserExtended) macho_archive_parseImpl,
+    }, true, callback);
 }
