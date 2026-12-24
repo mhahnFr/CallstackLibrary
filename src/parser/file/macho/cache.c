@@ -36,7 +36,8 @@ static struct macho_cache {
     /** The already loaded archives (static libraries). */
     struct vector_string     loadedArchives;
 } cache = {
-    NULL, vector_initializer
+    .objectFiles = NULL,
+    .loadedArchives = vector_initializer,
 };
 
 /**
@@ -48,12 +49,14 @@ static struct macho_cache {
  * @return whether the file name is inside an archive
  */
 static inline bool macho_cache_isInArchive(const char* fileName) {
-    if (fileName == NULL) return false;
+    if (fileName == NULL) {
+        return false;
+    }
 
-    const char* lp = strrchr(fileName, '(');
-    const char* rp = strrchr(fileName, ')');
+    const char* leftParen = strrchr(fileName, '(');
+    const char* rightParen = strrchr(fileName, ')');
     
-    return lp != NULL && rp != NULL && lp < rp;
+    return leftParen != NULL && rightParen != NULL && leftParen < rightParen;
 }
 
 /**
@@ -66,14 +69,20 @@ static inline bool macho_cache_isInArchive(const char* fileName) {
  * file name is not inside an archive
  */
 static inline char* macho_cache_getArchiveName(const char* fileName) {
-    if (fileName == NULL) return NULL;
+    if (fileName == NULL) {
+        return NULL;
+    }
     
-    const char* lp = strrchr(fileName, '(');
-    if (lp == NULL) return NULL;
+    const char* leftParen = strrchr(fileName, '(');
+    if (leftParen == NULL) {
+        return NULL;
+    }
     
-    const size_t size = lp - fileName + 1;
+    const size_t size = leftParen - fileName + 1;
     char* toReturn = malloc(size);
-    if (toReturn == NULL) return NULL;
+    if (toReturn == NULL) {
+        return NULL;
+    }
     
     strlcpy(toReturn, fileName, size);
     toReturn[size - 1] = '\0';
@@ -100,7 +109,9 @@ static inline void macho_cache_archiveCallback(struct objectFile* file) {
  * @return whether the archive was loaded successfully
  */
 static inline bool macho_cache_loadArchive(const char* archiveName) {
-    if (archiveName == NULL) return false;
+    if (archiveName == NULL) {
+        return false;
+    }
 
     TRY({
         macho_archive_parse(archiveName, macho_cache_archiveCallback);
@@ -136,9 +147,8 @@ struct objectFile* macho_cache_findOrAdd(const char* fileName, const uint64_t la
             if (!macho_cache_archiveLoaded(archiveName) && macho_cache_loadArchive(archiveName)) {
                 vector_push_back(&cache.loadedArchives, archiveName);
                 return macho_cache_findOrAdd(fileName, lastModified);
-            } else {
-                free(archiveName);
             }
+            free(archiveName);
         }
         
         it = objectFile_new();
