@@ -136,10 +136,10 @@ static inline char* dwarf4_stringFrom(const struct dwarf_fileNameEntry* file,
 static inline struct dwarf_sourceFile dwarf4_parser_getFileName(const struct dwarf_parser* self, const uint64_t file) {
     const struct dwarf_fileNameEntry* filePtr = file == 0 ? NULL : &self->specific.v4.fileNames.content[file - 1];
     return (struct dwarf_sourceFile) {
-        filePtr == NULL ? NULL : dwarf4_stringFrom(filePtr, &self->specific.v4.includeDirectories, self->compilationDirectory),
-        NULL, NULL,
-        filePtr->modTime,
-        filePtr->size
+        .fileName = filePtr == NULL ? NULL : dwarf4_stringFrom(filePtr, &self->specific.v4.includeDirectories, self->compilationDirectory),
+        .fileNameRelative = NULL, .fileNameAbsolute = NULL,
+        .timestamp = filePtr->modTime,
+        .size = filePtr->size,
     };
 }
 
@@ -156,7 +156,7 @@ static inline void dwarf4_parser_destroy(const struct dwarf_parser* self) {
 void dwarf4_parser_create(struct dwarf_parser* self) {
     self->specific.v4 = (struct dwarf4_parser) {
         .fileNames          = vector_initializer,
-        .includeDirectories = vector_initializer
+        .includeDirectories = vector_initializer,
     };
     self->destroy     = dwarf4_parser_destroy;
     self->parseHeader = dwarf4_parseLineProgramHeader;
