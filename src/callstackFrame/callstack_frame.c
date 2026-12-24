@@ -42,25 +42,26 @@ struct callstack_frame* callstack_frame_copy(const struct callstack_frame* self)
 
 void callstack_frame_copyHere(struct callstack_frame * destination, const struct callstack_frame * source) {
     *destination = (struct callstack_frame) {
-        source->reserved,
-        source->reserved1,
-        source->reserved2,
-        source->sourceFileOutdated,
-        source->binaryFileIsSelf,
-        source->reserved1 ? source->binaryFile : utils_maybeCopySave(source->binaryFile, true),
-        source->reserved1 ? source->binaryFileRelative : utils_maybeCopySave(source->binaryFileRelative, true),
-        source->reserved2 ? source->function : utils_maybeCopySave(source->function, true),
-        source->reserved1 ? source->sourceFile : utils_maybeCopySave(source->sourceFile, true),
-        source->reserved1 ? source->sourceFileRelative : utils_maybeCopySave(source->sourceFileRelative, true),
-        source->sourceLine,
-        source->sourceLineColumn
+        .reserved = source->reserved,
+        .reserved1 = source->reserved1,
+        .reserved2 = source->reserved2,
+        .sourceFileOutdated = source->sourceFileOutdated,
+        .binaryFileIsSelf = source->binaryFileIsSelf,
+        .binaryFile = source->reserved1 ? source->binaryFile : utils_maybeCopySave(source->binaryFile, true),
+        .binaryFileRelative = source->reserved1 ? source->binaryFileRelative : utils_maybeCopySave(source->binaryFileRelative, true),
+        .function = source->reserved2 ? source->function : utils_maybeCopySave(source->function, true),
+        .sourceFile = source->reserved1 ? source->sourceFile : utils_maybeCopySave(source->sourceFile, true),
+        .sourceFileRelative = source->reserved1 ? source->sourceFileRelative : utils_maybeCopySave(source->sourceFileRelative, true),
+        .sourceLine = source->sourceLine,
+        .sourceLineColumn = source->sourceLineColumn,
     };
 }
 
 char * callstack_frame_getShortestName(const struct callstack_frame * self) {
     if (self->binaryFileRelative == NULL) {
         return self->binaryFile;
-    } else if (self->binaryFile == NULL) {
+    }
+    if (self->binaryFile == NULL) {
         return self->binaryFileRelative;
     }
     
@@ -72,7 +73,8 @@ char * callstack_frame_getShortestName(const struct callstack_frame * self) {
 char * callstack_frame_getShortestSourceFile(const struct callstack_frame * self) {
     if (self->sourceFileRelative == NULL) {
         return self->sourceFile;
-    } else if (self->sourceFile == NULL) {
+    }
+    if (self->sourceFile == NULL) {
         return self->sourceFileRelative;
     }
     
