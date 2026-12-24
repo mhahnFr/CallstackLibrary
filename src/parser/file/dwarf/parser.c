@@ -406,7 +406,7 @@ void dwarf_parseLineProgram(const struct lcs_section debugLine,
                             const struct lcs_section debugAbbrev,
                             const struct lcs_section debugStrOffsets,
                             const char* fileName,
-                            const dwarf_line_callback cb, void* args) {
+                            const dwarf_line_callback callback, void* args) {
     bool bit64;
     size_t counter = 0;
     const uint64_t size = dwarf_parseInitialSize(debugLine.content, &counter, &bit64);
@@ -422,7 +422,7 @@ void dwarf_parseLineProgram(const struct lcs_section debugLine,
         .debugInfo = debugInfo,
         .debugAbbrev = debugAbbrev,
         .debugStrOffsets = debugStrOffsets,
-        .cb = cb,
+        .cb = callback,
         .args = args,
         .stdOpcodeLengths = vector_initializer,
         .compilationDirectory = NULL,

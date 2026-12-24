@@ -116,7 +116,7 @@ struct dwarf_parser {
  * @param debugAbbrev the section corresponding to the @c .debug_abbrev section
  * @param debugStrOffsets the section corresponding to the @c .debug_str_offsets section
  * @param fileName the name of the file currently being parsed
- * @param cb the line table row callback
+ * @param callback the line table row callback
  * @param args the payload to additionally pass to the callback function
  */
 void dwarf_parseLineProgram(struct lcs_section debugLine,
@@ -126,7 +126,7 @@ void dwarf_parseLineProgram(struct lcs_section debugLine,
                             struct lcs_section debugAbbrev,
                             struct lcs_section debugStrOffsets,
                             const char* fileName,
-                            dwarf_line_callback cb, void* args);
+                            dwarf_line_callback callback, void* args);
 
 /**
  * Concatenates the two given strings as paths.
