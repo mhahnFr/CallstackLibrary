@@ -39,12 +39,12 @@ void dwarf_lineInfoParser_handleDefaultEntry(struct dwarf_lineInfoParser* self, 
     } else {
         self->address += adjustedOpCode / self->parser->lineRange * self->parser->minimumInstructionLength;
     }
-    self->line += self->parser->lineBase + adjustedOpCode % self->parser->lineRange;
+    self->line += self->parser->lineBase + (adjustedOpCode % self->parser->lineRange);
 
     self->parser->cb((struct dwarf_lineInfo) {
-        self->address, self->line, self->column, self->isa, self->discriminator,
-        self->parser->getFileName(self->parser, self->file),
-        self->isStmt, self->basicBlock, self->endSequence, self->prologueEnd, self->epilogueBegin
+        .address = self->address, .line = self->line, .column = self->column, .isa = self->isa, .discriminator = self->discriminator,
+        .sourceFile = self->parser->getFileName(self->parser, self->file),
+        .isStmt = self->isStmt, .basicBlock = self->basicBlock, .endSequence = self->endSequence, .prologueEnd = self->prologueEnd, .epilogueBegin = self->epilogueBegin,
     }, self->parser->args);
 
     self->basicBlock    = false;
@@ -60,9 +60,9 @@ void dwarf_lineInfoParser_handleDefaultEntry(struct dwarf_lineInfoParser* self, 
  */
 static inline void dwarf_lineInfoParser_commandCopy(struct dwarf_lineInfoParser* self) {
     self->parser->cb((struct dwarf_lineInfo) {
-        self->address, self->line, self->column, self->isa, self->discriminator,
-        self->parser->getFileName(self->parser, self->file),
-        self->isStmt, self->basicBlock, self->endSequence, self->prologueEnd, self->epilogueBegin
+        .address = self->address, .line = self->line, .column = self->column, .isa = self->isa, .discriminator = self->discriminator,
+        .sourceFile = self->parser->getFileName(self->parser, self->file),
+        .isStmt = self->isStmt, .basicBlock = self->basicBlock, .endSequence = self->endSequence, .prologueEnd = self->prologueEnd, .epilogueBegin = self->epilogueBegin,
     }, self->parser->args);
 
     self->discriminator = 0;
@@ -155,9 +155,9 @@ void dwarf_lineInfoParser_handleSingeInstruction(struct dwarf_lineInfoParser* se
 static inline void dwarf_lineInfoParser_handleEndSequence(struct dwarf_lineInfoParser* self) {
     self->endSequence = true;
     self->parser->cb((struct dwarf_lineInfo) {
-        self->address, self->line, self->column, self->isa, self->discriminator,
-        self->parser->getFileName(self->parser, self->file),
-        self->isStmt, self->basicBlock, self->endSequence, self->prologueEnd, self->epilogueBegin
+        .address = self->address, .line = self->line, .column = self->column, .isa = self->isa, .discriminator = self->discriminator,
+        .sourceFile = self->parser->getFileName(self->parser, self->file),
+        .isStmt = self->isStmt, .basicBlock = self->basicBlock, .endSequence = self->endSequence, .prologueEnd = self->prologueEnd, .epilogueBegin = self->epilogueBegin,
     }, self->parser->args);
 
     self->address = self->opIndex = self->column = self->isa = self->discriminator = 0;
