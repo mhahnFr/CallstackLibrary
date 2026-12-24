@@ -267,10 +267,10 @@ static inline char* dwarf5_constructFileName(const struct fileAttribute*   file,
 static inline struct dwarf_sourceFile dwarf5_getFileName(const struct dwarf_parser* self, const uint64_t file) {
     const struct fileAttribute* filePtr = &self->specific.v5.files.content[file];
     return (struct dwarf_sourceFile) {
-        dwarf5_constructFileName(filePtr, &self->specific.v5.directories, self->compilationDirectory),
-        NULL, NULL,
-        filePtr->timestamp,
-        filePtr->size
+        .fileName = dwarf5_constructFileName(filePtr, &self->specific.v5.directories, self->compilationDirectory),
+        .fileNameRelative = NULL, .fileNameAbsolute = NULL,
+        .timestamp = filePtr->timestamp,
+        .size = filePtr->size,
     };
 }
 
@@ -324,7 +324,7 @@ static inline void dwarf5_parser_destroy(const struct dwarf_parser* self) {
 void dwarf5_parser_create(struct dwarf_parser* self) {
     self->specific.v5 = (struct dwarf5_parser) {
         .directories = vector_initializer,
-        .files       = vector_initializer
+        .files       = vector_initializer,
     };
     self->destroy     = dwarf5_parser_destroy;
     self->parseHeader = dwarf5_parseLineProgramHeader;
