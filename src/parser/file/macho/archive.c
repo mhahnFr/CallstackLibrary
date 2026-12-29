@@ -38,7 +38,9 @@
  * @return the allocated name or @c NULL if unable to allocate
  */
 static inline char* macho_archive_constructName(const char* fileName, const char* archiveName) {
-    if (fileName == NULL || archiveName == NULL) return NULL;
+    if (fileName == NULL || archiveName == NULL) {
+        return NULL;
+    }
     
     const size_t size = strlen(archiveName) + strlen(fileName) + 3;
     // Why +3: 1 byte for NULL termination and 2 bytes for the parentheses.    - mhahnFr
