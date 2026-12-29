@@ -78,8 +78,8 @@ static inline void dwarf_parser_parse(struct dwarf_parser* self, size_t counter,
     
     if (counter < self->debugLine.size - 2 - (self->bit64 ? 12 : 4)) {
         dwarf_parseLineProgram((struct lcs_section) {
-            self->debugLine.content + counter,
-            self->debugLine.size - 2 - (self->bit64 ? 12 : 4) - counter
+            .content = self->debugLine.content + counter,
+            .size = self->debugLine.size - 2 - (self->bit64 ? 12 : 4) - counter,
         }, self->debugLineStr, self->debugStr, self->debugInfo, self->debugAbbrev, self->debugStrOffsets, self->fileName,
         self->cb, self->args);
     }
@@ -109,7 +109,9 @@ static inline vector_pair_uint64_t dwarf_getAbbreviationTable(const struct lcs_s
     uint64_t code;
     do {
         code = getULEB128(section.content, &counter);
-        if (code == 0) continue;
+        if (code == 0) {
+            continue;
+        }
 
         const uint64_t tag = getULEB128(section.content, &counter);
         const uint8_t children = *(uint8_t*) (section.content + counter++);
@@ -300,7 +302,7 @@ const char* dwarf_readString(const struct dwarf_parser* self, const void* buffer
                 bytes[1] = *(uint8_t*) (buffer + *counter++);
                 bytes[2] = *(uint8_t*) (buffer + *counter++);
 
-                index = bytes[0] + (bytes[1] << 8) + (bytes[2] << 16);
+                index = bytes[0] + (bytes[1] << 8U) + (bytes[2] << 16U);
                 break;
             }
 
