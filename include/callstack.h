@@ -46,7 +46,7 @@ enum callstack_type {
     /** An error happened during translation. */
     FAILED,
     /** Not translated.                       */
-    NONE
+    NONE,
 };
 
 /**
